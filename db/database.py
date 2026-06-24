@@ -88,6 +88,10 @@ class Database:
                 conn.execute("ALTER TABLE channels ADD COLUMN description_zh TEXT")
             except Exception:
                 pass
+            try:
+                conn.execute("ALTER TABLE channels ADD COLUMN description_lang TEXT")
+            except Exception:
+                pass
 
     def get_today_quota_usage(self) -> int:
         today = str(date.today())
@@ -195,6 +199,7 @@ class Database:
 
     def export_to_csv(self, csv_path: str):
         from deep_translator import GoogleTranslator
+        from langdetect import detect, LangDetectException
 
         dir_path = os.path.dirname(csv_path)
         if dir_path:
@@ -215,6 +220,7 @@ class Database:
                     c.category,
                     c.keyword,
                     c.description,
+                    c.description_lang,
                     c.description_zh,
                     v.title        AS latest_video_title,
                     v.view_count   AS latest_video_views,
@@ -233,6 +239,24 @@ class Database:
 
         translator = GoogleTranslator(source='auto', target='zh-CN')
         records = [dict(row) for row in rows]
+
+        # 语言检测
+        for record in records:
+            if record['description_lang']:
+                continue
+            desc = (record['description'] or '').strip()
+            if not desc:
+                record['description_lang'] = ''
+                continue
+            try:
+                record['description_lang'] = detect(desc)
+                with self._conn() as conn:
+                    conn.execute(
+                        "UPDATE channels SET description_lang = ? WHERE channel_id = ?",
+                        (record['description_lang'], record['channel_id'])
+                    )
+            except LangDetectException:
+                record['description_lang'] = ''
 
         print(f"  正在翻译 {len(records)} 条简介...")
         for record in records:
