@@ -1,0 +1,22 @@
+quota:
+  daily_limit: 9500
+  max_pages_per_keyword: 8   # 每关键词最多 8 页 = 400 个候选频道
+
+search:
+  keywords:
+    - "epub to audio"
+    - "text to speech tool review"
+    - "How to make a podcast"
+    - "AI tool recommendations"
+  region_code: ""            # 留空不限制地区，填写示例: US
+  relevance_language: "en"   # 留空不限制语言，填写示例: zh
+
+filters:
+  min_subscribers: 1000
+  max_subscribers: 500000
+  min_video_count: 10        # 频道至少发过多少条视频
+
+output:
+  db_path: "data/influencers.db"
+  export_csv: true
+  csv_path: "data/export.csv"
